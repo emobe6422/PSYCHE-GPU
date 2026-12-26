@@ -19,6 +19,9 @@ struct WavefrontState {
 struct DecodeSMEM { //S_LOAD_DWORD, S_DCACHE_INV
     uint32_t instruction;
     uint8_t opcode;
+    uint8_t sdst;
+    uint8_t sbase;
+    uint8_t offset;
     /*
      * STUFF HERE
      */
