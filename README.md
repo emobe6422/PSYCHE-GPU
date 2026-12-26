@@ -1,7 +1,9 @@
 AI was strictly used as little as possible for RTL generation (<10%)
 
 SystemVerilog RTL:
+
 /**/
+
 C++ code:
 
 Emulator - 90%ish my work. Claude helped catch some bugs here and there but I wanted it to be completely my design.
