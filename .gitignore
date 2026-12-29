@@ -1,0 +1,6 @@
+*.exe
+*.obj
+*.pdb
+*.ilk
+instructions.hex
+instructions.txt
