@@ -4,3 +4,5 @@
 *.ilk
 instructions.hex
 instructions.txt
+*.dcp
+psyche_V2_rtl/utils_1/
