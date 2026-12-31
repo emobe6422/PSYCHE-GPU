@@ -17,10 +17,9 @@
 module scalar_multiplier(
     input logic clk, rst,
     input logic in_valid,
-    input logic [31:0] d_in_1,
-    input logic [31:0] d_in_2,
+    input logic [31:0] d_in_0, d_in_1,
     output logic out_valid,
-    output logic [31:0] out
+    output logic [31:0] out //changed how the vlaue here is assigned (wire not reg now)
     );
     
     //Phase 1:
@@ -42,8 +41,8 @@ module scalar_multiplier(
     
     //datapath
     always_ff @(posedge clk) begin
-    a_r <= d_in_1;
-    b_r <= d_in_2;
+    a_r <= d_in_0;
+    b_r <= d_in_1;
     
     m_ll <= a_l * b_l;
     m_lh <= a_l * b_h;
@@ -52,7 +51,7 @@ module scalar_multiplier(
     p_ll <= m_ll[31:0]; //we actually had a 34 bit result not 32
     p_mid <= m_lh[14:0] + m_hl[14:0]; //i actually dont understand this part of the reddit post
 
-    out <= {p_ll[31:17] + p_mid, p_ll[16:0]}; //i actually dont understand this part of the reddit post
+    assign out = {p_ll[31:17] + p_mid, p_ll[16:0]}; //i actually dont understand this part of the reddit post
     end
   
      /* valid with active hi data reset. 

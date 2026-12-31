@@ -24,7 +24,7 @@ module scalar_decode #(
     output logic [6:0]  ssrc1, 
     output logic [5:0]  sdst,
     output logic [15:0] simm16,
-    output logic [2:0] scalar_type
+    output logic [2:0]  scalar_type
     );
     
     //make sure that everything gets initialized to zero so at least theres a value

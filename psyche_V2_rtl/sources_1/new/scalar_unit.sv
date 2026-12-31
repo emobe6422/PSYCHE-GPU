@@ -34,6 +34,21 @@ module scalar_unit(
     //wire [31:0] s_operand_1; THESE DONT DO ANYTHING
     wire [31:0] salu_out;
     
+    // ---- scalar_hazard_unit wires ---- //
+    //wire clk, rst;
+    //wire [6:0] opcode;
+    wire out_valid;
+    wire stall;
+    wire in_valid;
+    
+    // ---- scalar_multiplier wires ---- //
+    //wire clk, rst;
+    //wire in_valid;
+    //wire [31:0] d_in_0, d_in_1; unused
+    //wire out_valid;
+    wire [31:0] out;
+    
+    
     // ---- scalar_decode ---- //
     scalar_decode scalar_decode(
         .instruction(instruction),
@@ -60,7 +75,7 @@ module scalar_unit(
         .ssrc0(ssrc0),
         .ssrc1(ssrc1),
         .sdst(sdst),
-        .sgpr_in(salu_out), //WIRE THE ALU OUT TO SGPR IN
+        .sgpr_in(mux_output), //WIRE THE ALU OUT TO SGPR IN
         .sgpr_write(sgpr_write),
         .sgpr_out_0(sgpr_out_0),
         .sgpr_out_1(sgpr_out_1)
@@ -73,4 +88,39 @@ module scalar_unit(
         .s_operand_1(sgpr_out_1), //PAY ATTN HERE
         .salu_out(salu_out)
     );  
+    
+    // ---- scalar_hazard_unit ---- //
+    scalar_hazard_unit scalar_hazard_unit(
+        .clk(clk),
+        .rst(rst),
+        .opcode(opcode),
+        .out_valid(out_valid),
+        .stall(stall),
+        .in_valid(in_valid)
+    );
+    
+    // ---- scalar_multiplier ---- //
+    scalar_multiplier scalar_multiplier(
+        .clk(clk), 
+        .rst(rst),
+        .in_valid(in_valid),
+        .d_in_0(sgpr_out_0),
+        .d_in_1(sgpr_out_1),
+        .out_valid(out_valid),
+        .out(out)
+    );
+    
+    wire [31:0] mux_output;
+    assign mux_output = (out_valid) ? out : salu_out;
+    
+    //where is stall????
+    
+    
+    
+    /**   
+     * the PC and other pipelining reigsters don't exist yet, so
+     * stall only exists to inform the testbench to not issue another
+     * instructio yet. In its final form, stall would remain a "internal"
+     * signal the tb wouldn't have access to.
+     */
 endmodule

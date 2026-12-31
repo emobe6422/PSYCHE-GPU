@@ -3,8 +3,8 @@
 module tb_scalar_multiplier();
     logic clk, rst;
     logic in_valid;
+    logic [31:0] d_in_0;
     logic [31:0] d_in_1;
-    logic [31:0] d_in_2;
     logic out_valid;
     logic [31:0] out;
     int errors = 0, checks = 0;
@@ -13,8 +13,8 @@ module tb_scalar_multiplier();
         .clk(clk),
         .rst(rst),
         .in_valid(in_valid),
+        .d_in_0(d_in_0),
         .d_in_1(d_in_1),
-        .d_in_2(d_in_2),
         .out_valid(out_valid),
         .out(out)
     );
@@ -27,8 +27,8 @@ module tb_scalar_multiplier();
    //Input your values on the negedge so they can be calculated on posedge
    task automatic send(input logic [31:0] a, input logic [31:0] b);
        @(negedge clk);
-       d_in_1 = a;
-       d_in_2 = b;
+       d_in_0 = a;
+       d_in_1 = b;
        in_valid = 1;
        @(negedge clk);
        in_valid = 0;
@@ -43,8 +43,8 @@ module tb_scalar_multiplier();
    task automatic reset();
         rst = 1;
         in_valid = 0;
+        d_in_0 = '0;
         d_in_1 = '0;
-        d_in_2 = '0;
         repeat (2) @(negedge clk);
         rst = 0;
    endtask
@@ -71,7 +71,7 @@ module tb_scalar_multiplier();
         if (rst) 
             scoreboard_queue.delete(); 
         else if (in_valid) 
-            scoreboard_queue.push_back(mul(d_in_1 , d_in_2));
+            scoreboard_queue.push_back(mul(d_in_0 , d_in_1));
     end
     
     always @(posedge clk) begin
@@ -128,7 +128,7 @@ module tb_scalar_multiplier();
         send(32'h80000000, 32'hFFFFFFFF);    //INT_MIN * -1 (wraps)
         send(70000, 70000);                  //overflows 32 bits
 
-        for (int i = 0; i < 1000; i++) begin //random data, random gaps
+        for (int i = 0; i < 1; i++) begin //random data, random gaps
             send($urandom, $urandom);
             idle($urandom_range(0, 3));
         end

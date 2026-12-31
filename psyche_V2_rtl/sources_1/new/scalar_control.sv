@@ -18,9 +18,7 @@ module scalar_control #(
         sgpr_write = 0;
         case (scalar_type)
             SOP2: begin
-                //the multiply case would go here as an if statement
-                sgpr_write = 1;
-                
+                sgpr_write = 1; 
             end
             SOPK: ;
             SOP1: ;
