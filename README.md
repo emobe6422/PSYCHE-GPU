@@ -12,4 +12,4 @@ Assembler - Used to take an instruction like s_mul_i32 s1, s2, s3 and convert it
 
 Generator - Used to create random instructions for testing purposes with a focus on edge cases. Also used to verify the assembler. 60% Claude.
 
-Add an MITNC license at some point.
+!!Add an MITNC license at some point!!
