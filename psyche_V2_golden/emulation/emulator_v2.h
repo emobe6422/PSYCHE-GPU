@@ -39,7 +39,7 @@ struct DecodeSOPK { //S_ADD, S_MULK, S_CBRANCH_I_FORK
     uint32_t instruction;
     uint8_t opcode;
     uint8_t sdst;
-    int32_t simm16;
+    uint16_t simm16;
 };
 
 struct DecodeSOP1 { //S_{CMOV, NOT, getPC, setPC, swapPC, CBRANCH_JOIN, ABS}
@@ -59,7 +59,7 @@ struct DecodeSOPC { //S_CMP_{...}
 struct DecodeSOPP { //S_{NOP, ENDPGM, BRANCH, CBRANCH_{SCC(Z/NZ), VCC(Z/NZ), EXEC(Z/NZ)}, BARRIER, WAITCNT, SLEEP, SETPRIO, ICACHE_INV}
     uint32_t instruction;
     uint8_t opcode;
-    int32_t simm16;
+    uint16_t simm16;
 };
 
 /*

@@ -16,8 +16,8 @@ module scalar_decode #(
     (
     input  logic [31:0] instruction,
     //SMEM exclusive
-    output logic [7:0]  offset,
-    output logic [5:0]  sbase,
+    //output logic [7:0]  offset,
+    //output logic [5:0]  sbase,
     //SALU + some SMEM
     output logic [6:0]  opcode, //opcode can actually be variable size, so dont count certain bits accordingly 
     output logic [6:0]  ssrc0, 
@@ -36,8 +36,8 @@ module scalar_decode #(
         ssrc1  = '0;
         sdst   = '0;
         simm16 = '0;
-        offset = '0;
-        sbase  = '0;
+        //offset = '0;
+        //sbase  = '0;
         scalar_type = instruction[29:27];
         case (scalar_type)
             SOP2 : begin
@@ -47,9 +47,11 @@ module scalar_decode #(
                 opcode = instruction[26:20];
             end
             SOPK : begin //ensure cbranch_i_fork excluded!!! (Test case)
+                //ssrc0 doesnt actually exist in the instruction encoding, hence the workaround
                 simm16 = instruction[15:0];
                 sdst   = instruction[21:16];
                 opcode = instruction[26:22];
+                ssrc0 = (opcode[4:0] == 5'b00001) ? '0 : sdst; //if the instruction is movk
             end
             SOP1 : begin //ensure cbranch_join excluded!!! (Test case)
                 ssrc0  = instruction[6:0];

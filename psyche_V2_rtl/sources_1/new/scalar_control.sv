@@ -10,17 +10,23 @@ module scalar_control #(
     )(
     input logic [2:0] scalar_type,
     input logic [6:0] opcode,
+    output logic k_mux,
     output logic sgpr_write
     //output logic something something multiply
     );
     
     always_comb begin
+        k_mux = 0;
         sgpr_write = 0;
         case (scalar_type)
             SOP2: begin
                 sgpr_write = 1; 
             end
-            SOPK: ;
+            SOPK: begin
+                sgpr_write = 1; 
+                k_mux = 1;
+                
+            end
             SOP1: ;
             SOPC: ;
             SOPP: ;

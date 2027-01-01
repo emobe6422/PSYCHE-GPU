@@ -11,9 +11,10 @@
  * Utilized 4 DSP Slices. I thought it would use 3 idk why there's 4.
  * fmax of 286MHz derived from WNS w/ 100MHZ.
  */
-(* use_dsp = "yes" *)
+
 `timescale 1ns / 1ps
 
+(* use_dsp = "yes" *)
 module scalar_multiplier(
     input logic clk, rst,
     input logic in_valid,
@@ -41,17 +42,17 @@ module scalar_multiplier(
     
     //datapath
     always_ff @(posedge clk) begin
-    a_r <= d_in_0;
-    b_r <= d_in_1;
-    
-    m_ll <= a_l * b_l;
-    m_lh <= a_l * b_h;
-    m_hl <= a_h * b_l;
-    
-    p_ll <= m_ll[31:0]; //we actually had a 34 bit result not 32
-    p_mid <= m_lh[14:0] + m_hl[14:0]; //i actually dont understand this part of the reddit post
-
-    assign out = {p_ll[31:17] + p_mid, p_ll[16:0]}; //i actually dont understand this part of the reddit post
+        a_r <= d_in_0;
+        b_r <= d_in_1;
+        
+        m_ll <= a_l * b_l;
+        m_lh <= a_l * b_h;
+        m_hl <= a_h * b_l;
+        
+        p_ll <= m_ll[31:0]; //we actually had a 34 bit result not 32
+        p_mid <= m_lh[14:0] + m_hl[14:0]; //i actually dont understand this part of the reddit post
+        
+        out <= {p_ll[31:17] + p_mid, p_ll[16:0]}; //i actually dont understand this part of the reddit post
     end
   
      /* valid with active hi data reset. 

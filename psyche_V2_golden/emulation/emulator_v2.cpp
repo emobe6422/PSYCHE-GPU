@@ -189,7 +189,6 @@ void execute(uint32_t instruction, uint32_t sgpr_file[]) {
     uint32_t expected;
     switch ((instruction >> 31) & 0x1) {
         case 1:
-            //printf("scalar, ");
             switch ((instruction >> 27) & 0x7) {
                 case SOP2: 
                     DecodeSOP2 sop2_object = decodeSOP2(instruction);
@@ -262,12 +261,34 @@ void execute(uint32_t instruction, uint32_t sgpr_file[]) {
                 break;
                 
                 case SOPK: 
-                    if (!(((instruction >> 22) & 0x1F) == 0b00010)) { //if it's not cbranch_i_fork
+                    if (!(((instruction >> 22) & 0x1F) == 0b00011)) { //if it's not cbranch_i_fork
                         DecodeSOPK sopk_object = decodeSOPK(instruction);
-                        printf("SOPK\n");
-                        printf("simm16: %d\n", sopk_object.simm16);
-                        printf("sdst: %d\n",   sopk_object.sdst);
-                        printf("opcode: %d\n", sopk_object.opcode);
+                        //printf("SOPK\n");
+                        //printf("simm16: %d\n", sopk_object.simm16);
+                        //printf("sdst: %d\n",   sopk_object.sdst);
+                        //printf("opcode: %d\n", sopk_object.opcode);
+
+                        a = scalar_reg_read(sopk_object.sdst, sgpr_file);
+                        //b right now is of the form uint16_t
+                        b = sopk_object.simm16;
+                        b = (int32_t)(int16_t)b;
+                        
+
+                        switch (sopk_object.opcode) {
+                            case 0b0000000: //s_addk_i32
+                                expected = (uint32_t)(a + b); //b already s.ext
+                                scalar_reg_write(sopk_object.sdst, expected, sgpr_file);
+                            break;
+                            case 0b0000001: //s_movk_i32
+                                expected = (uint32_t)b; //just store the value directly 
+                                scalar_reg_write(sopk_object.sdst, expected, sgpr_file);
+                            break;
+                            case 0b0000010: //s_mulk_i32
+                                expected = a * b;
+                                scalar_reg_write(sopk_object.sdst, expected, sgpr_file);
+                            break;
+                        }
+                        
                     } else {
                         printf("BRANCH"); //cbranch_i_fork
                     }
@@ -302,7 +323,7 @@ void execute(uint32_t instruction, uint32_t sgpr_file[]) {
         break;
 
         case 0:
-            printf("vector");
+            printf("vector\n");
         break;
     }
 }

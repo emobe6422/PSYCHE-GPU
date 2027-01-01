@@ -17,13 +17,14 @@ module scalar_unit(
     //wire logic [2:0] scalar_type;
     //wire logic [6:0] opcode;
     //wire sgpr_write;
+    wire k_mux;
 
     // ---- sgpr_file wires ---- //
     //wire        clk;
     //wire [6:0]  ssrc0;
     //wire [6:0]  ssrc1;
     //wire [5:0]  sdst;
-    wire [31:0] sgpr_in;
+   // wire [31:0] sgpr_in;
     wire        sgpr_write;
     wire [31:0] sgpr_out_0;
     wire [31:0] sgpr_out_1;
@@ -48,6 +49,9 @@ module scalar_unit(
     //wire out_valid;
     wire [31:0] out;
     
+    // ---- immediate_generator wires ---- //
+    //wire [31:0] instruction;
+    wire [31:0] sk_imm;
     
     // ---- scalar_decode ---- //
     scalar_decode scalar_decode(
@@ -66,8 +70,17 @@ module scalar_unit(
     scalar_control scalar_control(
         .scalar_type(scalar_type),
         .opcode(opcode),
-        .sgpr_write(sgpr_write)
+        .sgpr_write(sgpr_write),
+        .k_mux(k_mux)
     );
+    
+    wire [31:0] mux_output;
+    assign mux_output = (out_valid) ? out : salu_out;
+    
+    //sgpr _write shouldn't write for garbage mul stuff
+    
+    wire wb_en;
+    assign wb_en = (sgpr_write && !stall) || out_valid;
     
     // ---- sgpr_file ---- //
     sgpr_file sgpr_file(
@@ -76,17 +89,28 @@ module scalar_unit(
         .ssrc1(ssrc1),
         .sdst(sdst),
         .sgpr_in(mux_output), //WIRE THE ALU OUT TO SGPR IN
-        .sgpr_write(sgpr_write),
+        .sgpr_write(wb_en),
         .sgpr_out_0(sgpr_out_0),
         .sgpr_out_1(sgpr_out_1)
     );
+    
+    immediate_generator immediate_generator(
+        .instruction(instruction),
+        .sk_imm(sk_imm)
+    );
+    
+    //mux here for SOPK arithmetic operation
+    wire [31:0] constant_mux_out;
+    assign constant_mux_out = (k_mux) ? sk_imm : sgpr_out_1;
+    
     
     // ---- scalar_alu ---- //
     scalar_alu scalar_alu(
         .opcode(opcode),
         .s_operand_0(sgpr_out_0), //PAY ATTN HERE
-        .s_operand_1(sgpr_out_1), //PAY ATTN HERE
-        .salu_out(salu_out)
+        .s_operand_1(constant_mux_out), //PAY ATTN HERE
+        .salu_out(salu_out),
+        .scalar_type(scalar_type)
     );  
     
     // ---- scalar_hazard_unit ---- //
@@ -105,15 +129,11 @@ module scalar_unit(
         .rst(rst),
         .in_valid(in_valid),
         .d_in_0(sgpr_out_0),
-        .d_in_1(sgpr_out_1),
+        .d_in_1(constant_mux_out),
         .out_valid(out_valid),
         .out(out)
     );
     
-    wire [31:0] mux_output;
-    assign mux_output = (out_valid) ? out : salu_out;
-    
-    //where is stall????
     
     
     
