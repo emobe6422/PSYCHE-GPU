@@ -1,6 +1,6 @@
 Parallelized SIMT-Yielding Computational Hardware Engine (PSYCHE)
 
-AI was strictly used as little as possible for RTL generation/verification (<10%)
+AI was strictly used as little as possible for RTL generation/verification to focus on learning. (<10%)
 
 SystemVerilog RTL:
 
