@@ -1,4 +1,4 @@
-AI was strictly used as little as possible for RTL generation (<10%)
+AI was strictly used as little as possible for RTL generation/verification (<10%)
 
 SystemVerilog RTL:
 
